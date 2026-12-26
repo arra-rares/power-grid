@@ -22,7 +22,6 @@ def test_default_layout_is_valid(config, icons):
     {"illustration.overrides": {"a.png": {"offset_y": -20}}},
     {"frame.color": "green"},
     {"bonus.shift": 1},                    # overlaps the house
-    {"utility.hide_zero_cost": 1},
     {"symbol_row.width": 70},
     {"event.cards.coal.band": "nope"},
     {"event.cards.coal.items": [{"height": 5}]},
@@ -55,7 +54,7 @@ def test_symbols_per_card(make_cards, config, icons):
     assert shown["046_2c_7+"] == ["coal"] * 2 + ["arrow", "house", "plus_green"]
     assert shown["059_copy_6"] == ["copy", "arrow", "house"]
     assert shown["event_tax"] == ["bolt", None, "euro", "step", "step"]
-    assert shown["util_010_battery"] == ["battery", "arrow", "house"]
+    assert shown["util_010_battery"] == ["battery", "arrow", "house", "star"]
 
 
 def test_plus_modifiers(make_cards, config, icons):
@@ -83,14 +82,6 @@ def test_bonus_symbol(make_cards, config, icons):
     assert names(items) == ["uranium", "arrow", "house", "separator", "uranium", "plus_green"]
     assert items[4].rect.x > items[2].rect.right
     assert not any(a.rect.overlaps(b.rect) for i, a in enumerate(items) for b in items[i + 1:])
-
-
-def test_zero_utility_cost_is_not_drawn(make_cards, config, icons):
-    row = "a.png,utility,{},,,,,X,devils_eye,art.png\n"
-    images = [TEMPLATES["utility"].render(make_cards(row.format(r))[0], config, icons).image
-              for r in ("000", "010")]
-    corners = [i.crop((80, 80, 200, 200)).getextrema()[0] for i in images]
-    assert corners[1][1] == 255 and corners[0] != corners[1]
 
 
 def test_event_without_band_has_only_the_event_symbol(make_cards, config, icons):

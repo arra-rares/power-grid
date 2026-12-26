@@ -41,7 +41,7 @@ def test_malformed_csv_is_rejected(make_cards, header, rows):
         make_cards(rows, header)
 
 
-@pytest.mark.parametrize("rank, shown", [("001", "01"), ("010", "10"), ("060", "60"), ("8", "08")])
+@pytest.mark.parametrize("rank, shown", [("000", "00"), ("001", "01"), ("010", "10"), ("060", "60"), ("8", "08")])
 def test_two_digit_rank(rank, shown):
     assert format_rank(rank) == shown
 

@@ -44,4 +44,4 @@ There are only two of these cards; "+3 all" and "-3 all" never existed (confirme
   `hydro_03`, `hydro_03`, `hydro_04` and now use the same artwork as the cards without a plus.
 - New column `family`: `hydro` for the five dams, `experimental` for `001_h_1+`, `050_h_6`, `060_h_8+`.
 
-`util_000_devils_eye` keeps rank 000: the original shows no cost, so none is drawn.
+`util_000_devils_eye` shows cost 00, as decided by the deck owner; the original shows no cost.

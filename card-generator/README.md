@@ -86,9 +86,9 @@ The cards follow the original Power Grid look.
   The homemade originals showed a house instead, which reads as "powers 3 cities". The coins on the
   +3 and -3 cards mean the most expensive and the cheapest resource.
 - **Copy symbol**: two overlapping plant cards. The original only has the text "Kopie".
-- **Plus and star** share the top-right corner. The star follows the original utility cards.
+- **Plus and star** share the top-right corner. The star is on every utility card.
 - **Utility symbols** are transcribed from the original cards into `utility.cards`. The rank column is
-  the purchase cost; `000` means no cost and is not drawn (`utility.hide_zero_cost`).
+  the purchase cost.
 - **Bonus symbol**: card 42 shows "+ uranium" after the house (`special = uranium_bonus`); its arrow and
   house move left to make room, as on the original.
 - **Artwork** is shifted up slightly so the band does not cover the foot of the buildings.

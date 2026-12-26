@@ -178,16 +178,15 @@ special_plants:
 #   items:  the symbol row (null = none). Each item has an icon, a text or both; text on
 #           an icon needs an icon_text entry; "height" is optional
 utility:
-  hide_zero_cost: true    # rank 000 means the card has no purchase cost
   cards:
-    city: {band: utility, corner: null, items: [{icon: city_plaza, text: "0"}]}
-    devils_eye: {band: utility, corner: null, items: [{icon: box, height: 11.5}]}
+    city: {band: utility, corner: star, items: [{icon: city_plaza, text: "0"}]}
+    devils_eye: {band: utility, corner: star, items: [{icon: box, height: 11.5}]}
     auction: {band: utility, corner: star, items: [{icon: gavel}, {icon: plant_symbol, text: "+1"}]}
     triple: {band: utility, corner: star, items: [{icon: plant_symbol, text: "2"}, {icon: arrow, height: 6}, {icon: plant_symbol, text: "3"}]}
-    battery: {band: utility, corner: null, items: [{icon: battery}, {icon: arrow, height: 6}, {icon: house, text: "1"}]}
-    bureaucrat: {band: utility, corner: null, items: [{icon: bureaucrat_track, height: 11.5}]}
-    deposit: {band: utility, corner: null, items: [{icon: any_tile}, {icon: any_tile}, {icon: any_tile}]}
-    generator: {band: utility, corner: null, items: [{icon: house, text: "+1"}]}
+    battery: {band: utility, corner: star, items: [{icon: battery}, {icon: arrow, height: 6}, {icon: house, text: "1"}]}
+    bureaucrat: {band: utility, corner: star, items: [{icon: bureaucrat_track, height: 11.5}]}
+    deposit: {band: utility, corner: star, items: [{icon: any_tile}, {icon: any_tile}, {icon: any_tile}]}
+    generator: {band: utility, corner: star, items: [{icon: house, text: "+1"}]}
     coal_gen: {band: utility, corner: star, items: [{icon: arrow, height: 6}, {icon: coal}]}
     oil_gen: {band: utility, corner: star, items: [{icon: arrow, height: 6}, {icon: oil}]}
     grb_gen: {band: utility, corner: star, items: [{icon: arrow, height: 6}, {icon: garbage}]}

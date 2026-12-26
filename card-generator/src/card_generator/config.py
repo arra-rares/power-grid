@@ -219,7 +219,6 @@ class SymbolCard:
 
 @dataclass(frozen=True)
 class Utility:
-    hide_zero_cost: bool
     cards: dict[str, SymbolCard]
 
 
