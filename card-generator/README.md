@@ -82,7 +82,8 @@ The cards follow the original Power Grid look.
 - **Symbols and digits** are redrawn after the originals. As there, they rise above the band, stand next
   to the arrow, and overlap slightly when there are three. `tools/make_digits_font.py` builds the font.
 - **Any-resource symbols**: flames on card 41 and the four stacked resources on card 33, as on the
-  originals. Card 45 shows uranium "+" the stack instead of the original's prism, which does not say
+  originals. Card 33 has a "+" between its three stacks (`plus_between`), because side by side they
+  look like one heap where everything must be paid. Card 45 shows uranium "+" the stack instead of the original's prism, which does not say
   what to pay.
 - **Events** have a purple band, a colour no resource, clean energy or utility uses, and the lightning
   bolt of the originals. The band says what happens: "-3" and a barrel removes 3 oil from the market.

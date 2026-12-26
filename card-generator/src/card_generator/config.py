@@ -120,6 +120,7 @@ class ResourceIcons:
     group_gap: float
     separator: str
     separator_height: float
+    plus_between_gap: float
     min_scale: float
 
 
@@ -156,6 +157,7 @@ class SpecialPlant:
     symbol: str | None
     show_as: str | None = None
     bonus: str | None = None
+    plus_between: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -331,7 +333,8 @@ def _convert(kind, value, where: str, base: Path):
         return value if isinstance(value, bool) else fail("true or false")
     if kind in (float, int):
         allowed = (int, float) if kind is float else (int,)
-        signed = where.endswith(("bounds.x", "bounds.y", "stagger", "offset_y"))
+        signed = where.endswith(("bounds.x", "bounds.y", "stagger", "offset_y",
+                                 "plus_between_gap"))
         if (isinstance(value, bool) or not isinstance(value, allowed)
                 or not (-1e6 if signed else 0) <= value < 1e6):
             fail("a non-negative number" if kind is float else "a non-negative integer")

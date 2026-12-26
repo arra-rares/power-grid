@@ -78,6 +78,7 @@ resource_icons:         # consumption, placed directly left of the arrow
   group_gap: 0.8        # around the separator between separate requirements
   separator: separator  # icon between separate requirements
   separator_height: 4
+  plus_between_gap: -0.6   # around the separator with "plus_between"; negative = overlap
   min_scale: 0.45       # icons shrink to fit, but never below this
 
 arrow:
@@ -165,10 +166,11 @@ resources:
 #   palette: overrides the resource colour (null = keep it)
 #   symbol:  icon shown instead of resource consumption; the CSV must then leave
 #            resources and consumption empty (null = normal consumption)
+#   plus_between: optional; separator between the icons, so that they do not read as one heap
 #   show_as: draw every resource with the icon of this entry of "resources"
 #   bonus:   icon shown as "+ icon" to the right of the house
 special_plants:
-  super_hybrid: {palette: any, symbol: null, show_as: any}
+  super_hybrid: {palette: any, symbol: null, show_as: any, plus_between: true}
   uranium_and_any: {palette: uranium_any, symbol: null}
   copy: {palette: copy, symbol: copy}
   uranium_bonus: {palette: null, symbol: null, bonus: uranium}
