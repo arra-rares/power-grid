@@ -77,7 +77,7 @@ The cards follow the original Power Grid look.
 - **Frame**: the same dark green on every card (`frame.color`), with a thin black line around a rounded
   window. The originals use green or grey frames. The frame also fills the bleed.
 - **Band**: sits inside the window. Its colours follow the originals, including stripes for hybrids:
-  brown/black for coal/oil, four stripes for cards 33 and 41, a rainbow for card 45.
+  brown/black for coal/oil, four stripes for cards 33, 41 and 45.
   Oil/garbage has no original of this style, so it uses yellow/black in the same way.
 - **Symbols and digits** are redrawn after the originals. As there, they rise above the band, stand next
   to the arrow, and overlap slightly when there are three. `tools/make_digits_font.py` builds the font.
@@ -85,8 +85,8 @@ The cards follow the original Power Grid look.
   one resource of either kind and not as one heap to pay in full. Up to four fit; more are reported as an
   error.
 - **Any-resource symbols**: cards 33 and 41 show the four stacked resources, once per resource to pay.
-  The original card 41 has flames on an orange band. Card 45 shows uranium and the stack instead of
-  the original's prism, which does not say what to pay.
+  Card 45 shows uranium and the stack instead of the original's prism, which does not say what to pay.
+  The original cards 41 and 45 have an orange and a rainbow band; here all three share one band.
 - **Events** have a purple band, a colour no resource, clean energy or utility uses, and the lightning
   bolt of the originals. The band says what happens: "-3" and a barrel removes 3 oil from the market.
   The homemade originals showed a house instead, which reads as "powers 3 cities". The coins on the

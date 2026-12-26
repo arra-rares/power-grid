@@ -135,8 +135,7 @@ palette:
   uranium: ["#c40f18"]
   coal_oil: ["#5c3019", "#161616"]
   oil_garbage: ["#cf981b", "#161616"]
-  any: ["#dba21c", "#5c3019", "#c40f18", "#161616"]          # cards 33 and 41
-  uranium_any: ["#d9161c", "#ef7d1a", "#f6e51d", "#2f9a2c", "#2380c4", "#71308f"]  # card 45
+  any: ["#dba21c", "#5c3019", "#c40f18", "#161616"]          # cards 33, 41 and 45
   none: ["#1f7324"]         # resource-free plants (default)
   hydro: ["#3f8ccb"]        # via the optional CSV column "family"
   experimental: ["#0c4c7a"] # via the optional CSV column "family"
@@ -166,7 +165,7 @@ resources:
 #   bonus:   icon shown as "+ icon" to the right of the house
 special_plants:
   super_hybrid: {palette: null, symbol: null}   # a label only; drawn like any other hybrid
-  uranium_and_any: {palette: uranium_any, symbol: null}
+  uranium_and_any: {palette: any, symbol: null}
   copy: {palette: copy, symbol: copy}
   uranium_bonus: {palette: null, symbol: null, bonus: uranium}
 
