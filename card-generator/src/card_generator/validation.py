@@ -44,7 +44,8 @@ def check_layout(config: Config, icons: IconLibrary) -> None:
         for name in ("arrow", "house"):
             spec = getattr(config, name)
             boxes[name] = placed(icons, spec.icon, spec.x, spec.center_y, spec.height).rect
-        boxes["corner_symbol"] = corner_placement(config, icons, config.plus_icons.green).rect
+        for name, icon in config.plus_icons.items():
+            boxes[f"plus_icons.{name}"] = corner_placement(config, icons, icon).rect
         boxes["bonus"] = placed(icons, bonus.plus_icon, bonus.x, bonus.center_y,
                                 bonus.plus_height).rect
         house = boxes["house"]
@@ -131,13 +132,14 @@ def _check_card(card: Card, config: Config, icons: IconLibrary) -> list[tuple[Co
         except LayoutError as error:
             add(Code.INVALID_RESOURCES, str(error))
 
+    known = ", ".join(config.plus_icons)
     if card.card_type != "plant":
         if card.plus not in ("", "X"):
             add(Code.INVALID_METADATA, f"plus '{card.plus}' is not supported on {card.card_type} cards")
     elif card.plus in ("", "unknown"):
-        add(Code.UNRESOLVED_PLUS, f"plus is '{card.plus}'; expected X, red or green", skip=False)
-    elif card.plus not in ("X", "red", "green"):
-        add(Code.INVALID_METADATA, f"plus '{card.plus}' is not X, red, green or unknown")
+        add(Code.UNRESOLVED_PLUS, f"plus is '{card.plus}'; expected X or one of {known}", skip=False)
+    elif card.plus != "X" and card.plus not in config.plus_icons:
+        add(Code.INVALID_METADATA, f"plus '{card.plus}' is not X, unknown or one of {known}")
     return found
 
 

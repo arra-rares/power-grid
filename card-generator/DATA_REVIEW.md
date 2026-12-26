@@ -17,7 +17,7 @@ The scans in `assets/cards`, `assets/cards/1650` and `assets/cards/first try` we
 | `014_2g_2` | `014_1g_2` | consumption 2 → 1 |
 | `025_2c_2b` | `025_2c_5b` | cities 2 → 5 |
 | `031_6c_6` | `031_3c_6` | consumption 6 → 3 |
-| `060_h_8` | `060_h_8+` | plus X → green |
+| `060_h_8` | `060_h_8+` | plus X → red |
 | `util_000_city` | `util_010_city` | rank 000 → 010 |
 
 ## Market events
@@ -32,8 +32,8 @@ There are only two of these cards; "+3 all" and "-3 all" never existed (confirme
 
 ## Corrected, same name
 
-- All 17 `unknown` plus modifiers → `green`. `001_h_1+` is the least certain: its original has a green
-  X in a white circle, read here as a rotated plus.
+- Plus modifiers, as decided by the deck owner: `green` up to card 39, `red` from card 40 (the scans show
+  green there too). `001_h_1+` has its own mark, `green_x`: a green X in a white circle, as on the original.
 - `033_3hyb_6` → `hybrid_01.png`, `045_1u1h_7` → `hybrid_03.png` (both had no illustration).
 - `event_level3` → `step_3.png` (had no illustration).
 - `042_1u_6+`: special → `uranium_bonus`, for the "+ uranium" printed on the original.

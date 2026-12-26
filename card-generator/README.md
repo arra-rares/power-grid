@@ -64,7 +64,9 @@ Per-card artwork cropping goes in `illustration.overrides`, keyed by CSV filenam
 - `resources`: `a+b` is a flexible hybrid and `consumption` is the total. `a;b` lists separate
   mandatory requirements with matching quantities, e.g. `uranium;any` with `1;1`.
 - Resource-free plants use `none` and `0`.
-- `plus`: `X`, `red`, `green` or `unknown` (blank also counts as unresolved).
+- `plus`: `green` (plants up to 39), `red` (from 40), `green_x` (only card 01 with the mouse), `X` for
+  no plus, or `unknown` (blank also counts as unresolved). The three marks have different effects in the
+  game. Their symbols are set in `plus_icons` in the YAML.
 - `family` (optional column): a palette name that overrides the colour of the band. The catalog uses `hydro`
   and `experimental` for resource-free plants that are not wind.
 

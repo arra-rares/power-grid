@@ -105,12 +105,6 @@ class CornerSymbol:
 
 
 @dataclass(frozen=True)
-class PlusIcons:
-    green: str
-    red: str
-
-
-@dataclass(frozen=True)
 class Band:
     height: float
 
@@ -254,7 +248,7 @@ class Config:
     rank: Rank
     event_symbol: EventSymbol
     corner_symbol: CornerSymbol
-    plus_icons: PlusIcons
+    plus_icons: dict[str, str]
     band: Band
     resource_icons: ResourceIcons
     arrow: PlacedIcon

@@ -59,7 +59,8 @@ def test_symbols_per_card(make_cards, config, icons):
 
 def test_plus_modifiers(make_cards, config, icons):
     row = "a.png,plant,1,coal,1,1,,{},,art.png\n"
-    for plus, extra in (("X", []), ("unknown", []), ("red", ["plus_red"]), ("green", ["plus_green"])):
+    for plus, extra in (("X", []), ("unknown", []), ("red", ["plus_red"]), ("green", ["plus_green"]),
+                        ("green_x", ["x_green"])):
         [card] = make_cards(row.format(plus))
         assert names(plant.plan(card, config, icons))[3:] == extra
 

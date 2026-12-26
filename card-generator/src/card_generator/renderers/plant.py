@@ -78,8 +78,8 @@ def plan(card: Card, config: Config, icons: IconLibrary) -> list[Placement]:
                          str(int(card.cities))))
     if bonus:
         result += bonus_row(bonus, config, icons)
-    if card.plus in ("red", "green"):
-        result.append(corner_placement(config, icons, getattr(config.plus_icons, card.plus)))
+    if card.plus in config.plus_icons:
+        result.append(corner_placement(config, icons, config.plus_icons[card.plus]))
     return result
 
 

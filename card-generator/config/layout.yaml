@@ -63,9 +63,10 @@ corner_symbol:          # red/green plus, utility star
   y: 5.6
   height: 9
 
-plus_icons:
-  green: plus_green
-  red: plus_red
+plus_icons:             # keyed by the CSV "plus" column
+  green: plus_green     # plants up to 39
+  red: plus_red         # plants from 40
+  green_x: x_green      # card 01 with the mouse
 
 resource_icons:         # consumption, placed directly left of the arrow
   x: 4.8                # left limit of the consumption area
