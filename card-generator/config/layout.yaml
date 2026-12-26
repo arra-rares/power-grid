@@ -151,24 +151,24 @@ palette:
 # "a+b" is a flexible hybrid; ";" in the CSV separates mandatory requirements.
 #   stagger: with three or more icons, every second one is raised by this much
 #            (negative = lowered), as on the original cards
+#   plus_between: optional; separator between the icons, so that they do not read as one heap
 resources:
   coal: {icon: coal, palette: coal, stagger: 0.8}
   oil: {icon: oil, palette: oil, stagger: -0.9}
   garbage: {icon: garbage, palette: garbage, stagger: -0.7}
   uranium: {icon: uranium, palette: uranium, stagger: 0}
-  coal+oil: {icon: coal_oil, palette: coal_oil, stagger: 1}
-  oil+garbage: {icon: oil_garbage, palette: oil_garbage, stagger: 1}
-  coal+oil+garbage+uranium: {icon: any, palette: any, stagger: 1}
+  coal+oil: {icon: coal_oil, palette: coal_oil, stagger: 0, plus_between: true}
+  oil+garbage: {icon: oil_garbage, palette: oil_garbage, stagger: 0, plus_between: true}
+  coal+oil+garbage+uranium: {icon: any, palette: any, stagger: 0, plus_between: true}
   any: {icon: any, palette: any, stagger: 1}
 
 # Power plants with a value in the CSV "special" column.
 #   palette: overrides the resource colour (null = keep it)
 #   symbol:  icon shown instead of resource consumption; the CSV must then leave
 #            resources and consumption empty (null = normal consumption)
-#   plus_between: optional; separator between the icons, so that they do not read as one heap
 #   bonus:   icon shown as "+ icon" to the right of the house
 special_plants:
-  super_hybrid: {palette: null, symbol: null, plus_between: true}
+  super_hybrid: {palette: null, symbol: null}   # a label only; drawn like any other hybrid
   uranium_and_any: {palette: uranium_any, symbol: null}
   copy: {palette: copy, symbol: copy}
   uranium_bonus: {palette: null, symbol: null, bonus: uranium}

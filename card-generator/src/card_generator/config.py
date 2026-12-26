@@ -149,6 +149,7 @@ class ResourceKind:
     icon: str
     palette: str
     stagger: float
+    plus_between: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -156,7 +157,6 @@ class SpecialPlant:
     palette: str | None
     symbol: str | None
     bonus: str | None = None
-    plus_between: bool | None = None
 
 
 @dataclass(frozen=True)

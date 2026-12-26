@@ -49,7 +49,7 @@ def consumption_row(card: Card, config: Config, icons: IconLibrary) -> list[Plac
             lifts.append(0)
             gaps += [cfg.group_gap, cfg.group_gap]
         kind = config.resources[need.kind]
-        if special and special.plus_between:
+        if kind.plus_between:
             names += [kind.icon, *[cfg.separator, kind.icon] * (need.quantity - 1)]
             lifts += [0] * (2 * need.quantity - 1)
             gaps += [cfg.plus_between_gap] * (2 * need.quantity - 2)
@@ -60,7 +60,7 @@ def consumption_row(card: Card, config: Config, icons: IconLibrary) -> list[Plac
     heights = [cfg.separator_height if n == cfg.separator else cfg.height for n in names]
     sizes = [(h * icons.aspect(n), h) for n, h in zip(names, heights)]
     rects = layout_row(sizes, gaps, cfg.x, width, cfg.center_y, cfg.min_scale, "right",
-                       cfg.max_overlap if len(needs) == 1 and cfg.separator not in names else 0)
+                       cfg.max_overlap if len(needs) == 1 else 0)
     row = [Placement(n, replace(r, y=r.y - lift)) for n, r, lift in zip(names, rects, lifts)]
     # raised icons stand behind their neighbours, lowered ones in front, separators on top
     order = sorted(range(len(row)), key=lambda i: (names[i] == cfg.separator, -lifts[i], i))
