@@ -7,7 +7,7 @@
 
 paths:
   cards_csv: ../data/cards.csv   # default for --csv
-  illustrations: ../../assets/cards/AI
+  illustrations: ../assets/illustrations
   icons: ../assets/icons
 
 card:

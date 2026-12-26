@@ -52,6 +52,7 @@ Print the PDFs at **100 % / actual size**.
 |---|---|
 | Card values, illustration assignment, new ordinary cards | `data/cards.csv` |
 | Colours, positions, sizes, fonts, cropping, paper, crop marks | `config/layout.yaml` |
+| Illustrations | `assets/illustrations/`, named in the `illustration` column of the CSV |
 | Symbols | `assets/icons/*.svg` (each needs a `viewBox`) |
 | A new resource combination | an entry in `resources` in the YAML, plus its SVG |
 | A new special plant, utility or event card | an entry in `special_plants`, `utility.cards` or `event.cards` in the YAML |
