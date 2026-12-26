@@ -6,7 +6,7 @@
 # Every key is required; a typo or missing key is reported as a configuration error.
 
 paths:
-  cards_csv: ../../assets/cards/cards_mapped.csv   # default for --csv
+  cards_csv: ../data/cards.csv   # default for --csv
   illustrations: ../../assets/cards/AI
   icons: ../assets/icons
 

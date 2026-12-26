@@ -25,7 +25,7 @@ python -m card_generator render --mode preview
 | Option | Default |
 |---|---|
 | `--config` | `config/layout.yaml` |
-| `--csv` | `paths.cards_csv` in the layout file (`../assets/cards/cards_mapped.csv`) |
+| `--csv` | `paths.cards_csv` in the layout file (`data/cards.csv`) |
 | `--output` | `output/` |
 | `--mode` | `strict` |
 
@@ -50,7 +50,7 @@ Print the PDFs at **100 % / actual size**.
 
 | To change | Edit |
 |---|---|
-| Card values, illustration assignment, new ordinary cards | the CSV |
+| Card values, illustration assignment, new ordinary cards | `data/cards.csv` |
 | Colours, positions, sizes, fonts, cropping, paper, crop marks | `config/layout.yaml` |
 | Symbols | `assets/icons/*.svg` (each needs a `viewBox`) |
 | A new resource combination | an entry in `resources` in the YAML, plus its SVG |

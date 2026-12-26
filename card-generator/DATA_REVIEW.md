@@ -1,6 +1,6 @@
 # Catalog review (2026-12-26)
 
-`assets/cards/cards_mapped.csv` was compared with the original card images by eye and corrected.
+`data/cards.csv` was compared with the original card images by eye and corrected.
 
 ## Corrected, with renamed card
 
