@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 110">
+<g transform="translate(6 8) scale(1.05)">
+<g fill="#fff" stroke="#000" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M24 66 Q22 56 13 46 A29 29 0 1 1 57 46 Q48 56 46 66 Z"/>
+<path d="M26 66 H44 V82 Q35 90 26 82 Z"/><path d="M27 74 H43 M29 52 L25 36 L35 43 L45 36 L41 52" fill="none" stroke-width="4"/></g>
+</g>
+<g fill="#fff" fill-opacity=".45" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="84" y="28" width="52" height="52" rx="12"/><rect x="146" y="28" width="52" height="52" rx="12"/><rect x="208" y="28" width="52" height="52" rx="12"/><rect x="270" y="28" width="52" height="52" rx="12"/><rect x="332" y="28" width="52" height="52" rx="12"/><rect x="394" y="28" width="52" height="52" rx="12"/></g>
+<g fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M150 50 V61 A22 11 0 0 0 194 61 V50 Z"/><ellipse cx="172" cy="50" rx="22" ry="11"/>
+<path d="M170 46 Q200 22 224 44 L230 38 L234 64 L209 58 L215 52 Q198 38 178 53 Z"/></g>
+<g transform="translate(464 27) scale(0.72)">
+<g fill="#fff" stroke="#000" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M24 66 Q22 56 13 46 A29 29 0 1 1 57 46 Q48 56 46 66 Z"/>
+<path d="M26 66 H44 V82 Q35 90 26 82 Z"/><path d="M27 74 H43 M29 52 L25 36 L35 43 L45 36 L41 52" fill="none" stroke-width="4"/></g>
+</g>
+</svg>

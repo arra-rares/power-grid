@@ -1,0 +1,180 @@
+# Power Grid card layout.
+#
+# Units: every length is in millimetres. The origin is the top-left corner of the
+# FINISHED (cut) card, so x = -3 is the outer bleed edge when bleed is 3 mm.
+# Colours are "#rrggbb". Relative paths are resolved from this file's folder.
+# Every key is required; a typo or missing key is reported as a configuration error.
+
+paths:
+  cards_csv: ../../assets/cards/cards_mapped.csv   # default for --csv
+  illustrations: ../../assets/cards/AI
+  icons: ../assets/icons
+
+card:
+  width: 70
+  height: 70
+  bleed: 3
+  safe_margin: 4        # gameplay information must stay this far from the cut edge
+  dpi: 300
+
+frame:
+  border: 3             # visible border thickness, measured from the cut edge
+  corner_radius: 2.5    # radius of the illustration window corners
+  keyline: 0.45         # thin line around the illustration window
+  keyline_color: "#000000"
+
+illustration:
+  # Area the artwork is cover-fitted into (power plants and utilities; events have
+  # their own below). It must contain the visible window. Starting above the card shows
+  # less sky and keeps the foot of the buildings above the information band.
+  bounds: {x: 2.5, y: -1.5, width: 65, height: 65}
+  anchor_x: 0.5         # which part survives cropping: 0 = left/top, 1 = right/bottom
+  anchor_y: 0.5
+  zoom: 1.0             # >= 1
+  # Per-card overrides, keyed by the CSV filename. Any of anchor_x, anchor_y, zoom:
+  #   "057_3o_9+.png": {zoom: 1.1, anchor_y: 0.8}
+  overrides:
+    # This artwork has a gavel painted at the bottom that the band would cut in half.
+    "util_007_auction.png": {zoom: 1.34, anchor_y: 0}
+
+rank:                   # power plant rank / utility purchase cost
+  x: 4.6                # left edge of the digits including outline
+  y: 4.6                # top edge of the digits including outline
+  height: 10.5          # digit height without outline
+  font: ../assets/fonts/Anton-Regular.ttf
+  color: "#ffffff"
+  outline: 0.9
+  outline_color: "#000000"
+
+corner_symbol:          # red/green plus, utility star
+  right: 4.8            # distance from the right cut edge
+  y: 4.8
+  height: 9.5
+
+plus_icons:
+  green: plus_green
+  red: plus_red
+
+band:                   # solid information band (power plants and utilities)
+  height: 15.5          # measured up from the bottom cut edge, border included
+  center_y: 60.6        # vertical centre of everything placed on the band
+
+resource_icons:
+  x: 4.6                # left edge of the consumption area
+  width: 36.4           # maximum width of the consumption area
+  height: 9.4           # icon height at scale 1
+  gap: 0.7              # between icons of the same requirement
+  group_gap: 1.0        # around the separator between separate requirements
+  separator: separator  # icon between separate requirements
+  separator_height: 4
+  min_scale: 0.55       # icons shrink to fit, but never below this
+  align: left           # left | center | right
+
+arrow:
+  icon: arrow
+  x: 42.2
+  height: 5.8
+
+house:
+  icon: house
+  x: 55.2
+  height: 10.8
+
+# Text drawn on top of icons. x, y, height, max_width and outline are fractions of
+# the icon's height/width; (x, y) is the centre of the text.
+icon_text:
+  house:
+    {x: 0.50, y: 0.58, height: 0.46, max_width: 0.62, outline: 0, color: "#000000", outline_color: "#ffffff", font: ../assets/fonts/Anton-Regular.ttf}
+  plant_symbol:
+    {x: 0.48, y: 0.70, height: 0.36, max_width: 0.60, outline: 0, color: "#ffffff", outline_color: "#000000", font: ../assets/fonts/Anton-Regular.ttf}
+  city_plaza:
+    {x: 0.50, y: 0.51, height: 0.32, max_width: 0.44, outline: 0.03, color: "#ffffff", outline_color: "#000000", font: ../assets/fonts/Anton-Regular.ttf}
+
+# Border and information band colour of each family.
+palette:
+  coal: "#6e3b1c"
+  oil: "#1b1b1b"
+  garbage: "#dba01c"
+  uranium: "#c2151b"
+  coal_oil: "#565b60"
+  oil_garbage: "#77671b"
+  any: "#dd5a10"
+  none: "#237a2b"           # resource-free plants (default)
+  hydro: "#3a86c4"          # via the optional CSV column "family"
+  experimental: "#0b4d78"   # via the optional CSV column "family"
+  uranium_any: "#74308c"
+  special: "#1f6d70"
+  event: "#ece3c8"
+  utility: "#8f9ca4"
+
+# Resource combinations allowed in the CSV "resources" column. Order does not matter.
+# "a+b" is a flexible hybrid; ";" in the CSV separates mandatory requirements.
+resources:
+  coal: {icon: coal, palette: coal}
+  oil: {icon: oil, palette: oil}
+  garbage: {icon: garbage, palette: garbage}
+  uranium: {icon: uranium, palette: uranium}
+  coal+oil: {icon: coal_oil, palette: coal_oil}
+  oil+garbage: {icon: oil_garbage, palette: oil_garbage}
+  coal+oil+garbage+uranium: {icon: any, palette: any}
+  any: {icon: any, palette: any}
+
+# Power plants with a value in the CSV "special" column.
+#   palette: overrides the resource colour (null = keep it)
+#   symbol:  icon shown instead of resource consumption; the CSV must then leave
+#            resources and consumption empty (null = normal consumption)
+#   bonus:   optional icon shown as "+ icon" above the house
+special_plants:
+  super_hybrid: {palette: any, symbol: null}
+  uranium_and_any: {palette: uranium_any, symbol: null}
+  copy: {palette: special, symbol: copy}
+  uranium_bonus: {palette: null, symbol: null, bonus: uranium}   # original card 42
+
+bonus:                  # "+ icon" above the house, on the artwork
+  right: 4.8            # distance from the right cut edge
+  center_y: 49.2
+  height: 7
+  plus_icon: separator
+  plus_height: 4
+  gap: 0.6
+
+event:
+  palette: event
+  bounds: {x: 2.5, y: 2.5, width: 65, height: 65}   # artwork area, see illustration.bounds
+
+# Utility cards, keyed by the CSV "special" column. Symbols follow the original cards.
+#   corner: optional icon in the top-right corner
+#   items:  icons on the band, left to right; "text" needs an icon_text entry
+utility:
+  palette: utility
+  hide_zero_cost: true    # rank 000 means the card has no purchase cost
+  x: 4.6
+  width: 60.8
+  height: 10
+  gap: 2.5
+  min_scale: 0.55
+  arrow_height: 5.8       # height used for the arrow icon inside the row
+  cards:
+    city: {corner: null, items: [{icon: city_plaza, text: "0"}]}
+    devils_eye: {corner: null, items: [{icon: box}]}
+    auction: {corner: star, items: [{icon: gavel}, {icon: plant_symbol, text: "+1"}]}
+    triple: {corner: star, items: [{icon: plant_symbol, text: "2"}, {icon: arrow}, {icon: plant_symbol, text: "3"}]}
+    battery: {corner: null, items: [{icon: battery}, {icon: arrow}, {icon: house, text: "1"}]}
+    bureaucrat: {corner: null, items: [{icon: bureaucrat_track}]}
+    deposit: {corner: null, items: [{icon: any}, {icon: any}, {icon: any}]}
+    generator: {corner: null, items: [{icon: house, text: "+1"}]}
+    coal_gen: {corner: star, items: [{icon: arrow}, {icon: coal}]}
+    oil_gen: {corner: star, items: [{icon: arrow}, {icon: oil}]}
+    grb_gen: {corner: star, items: [{icon: arrow}, {icon: garbage}]}
+
+print:
+  papers:                 # one deck_<name>.pdf per entry; orientation is chosen automatically
+    A4: {width: 210, height: 297}
+    A3: {width: 297, height: 420}
+  margin: 5               # unprintable page edge
+  spacing: 5              # gap between neighbouring bleed areas
+  crop_mark_length: 2
+  crop_mark_offset: 0.5   # gap between bleed edge and crop mark
+  crop_mark_width: 0.1
+  image_format: jpeg      # jpeg (small) | png (lossless, roughly 3x larger)
+  jpeg_quality: 95
