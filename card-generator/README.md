@@ -81,11 +81,11 @@ The cards follow the original Power Grid look.
   Oil/garbage has no original of this style, so it uses yellow/black in the same way.
 - **Symbols and digits** are redrawn after the originals. As there, they rise above the band, stand next
   to the arrow, and overlap slightly when there are three. `tools/make_digits_font.py` builds the font.
-- **Hybrids** have a "+" between their symbols (`plus_between`), so that each symbol reads as one resource
-  of either kind. The originals have none, and there the symbols look like one heap to pay in full. Up to
-  four fit; more are reported as an error.
+- **Hybrids** have a clear gap between their symbols (`spaced`, `group_gap`), so that each symbol reads as
+  one resource of either kind and not as one heap to pay in full. Up to four fit; more are reported as an
+  error.
 - **Any-resource symbols**: cards 33 and 41 show the four stacked resources, once per resource to pay.
-  The original card 41 has flames on an orange band. Card 45 shows uranium "+" the stack instead of
+  The original card 41 has flames on an orange band. Card 45 shows uranium and the stack instead of
   the original's prism, which does not say what to pay.
 - **Events** have a purple band, a colour no resource, clean energy or utility uses, and the lightning
   bolt of the originals. The band says what happens: "-3" and a barrel removes 3 oil from the market.

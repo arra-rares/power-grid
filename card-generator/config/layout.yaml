@@ -75,10 +75,7 @@ resource_icons:         # consumption, placed directly left of the arrow
   height: 12.6          # icon height at scale 1; icons rise above the band
   gap: 0.6              # between icons of the same requirement
   max_overlap: 0.3      # icons may overlap by this share of their width before shrinking
-  group_gap: 0.8        # around the separator between separate requirements
-  separator: separator  # icon between separate requirements
-  separator_height: 4
-  plus_between_gap: -0.6   # around the separator with "plus_between"; negative = overlap
+  group_gap: 2.4        # between "spaced" icons and between separate requirements
   min_scale: 0.45       # icons shrink to fit, but never below this
 
 arrow:
@@ -151,16 +148,16 @@ palette:
 # "a+b" is a flexible hybrid; ";" in the CSV separates mandatory requirements.
 #   stagger: with three or more icons, every second one is raised by this much
 #            (negative = lowered), as on the original cards
-#   plus_between: optional; separator between the icons, so that they do not read as one heap
+#   spaced: optional; group_gap between the icons, so that they do not read as one heap
 resources:
   coal: {icon: coal, palette: coal, stagger: 0.8}
   oil: {icon: oil, palette: oil, stagger: -0.9}
   garbage: {icon: garbage, palette: garbage, stagger: -0.7}
   uranium: {icon: uranium, palette: uranium, stagger: 0}
-  coal+oil: {icon: coal_oil, palette: coal_oil, stagger: 0, plus_between: true}
-  oil+garbage: {icon: oil_garbage, palette: oil_garbage, stagger: 0, plus_between: true}
-  coal+oil+garbage+uranium: {icon: any, palette: any, stagger: 0, plus_between: true}
-  any: {icon: any, palette: any, stagger: 1}
+  coal+oil: {icon: coal_oil, palette: coal_oil, stagger: 0, spaced: true}
+  oil+garbage: {icon: oil_garbage, palette: oil_garbage, stagger: 0, spaced: true}
+  coal+oil+garbage+uranium: {icon: any, palette: any, stagger: 0, spaced: true}
+  any: {icon: any, palette: any, stagger: 0, spaced: true}
 
 # Power plants with a value in the CSV "special" column.
 #   palette: overrides the resource colour (null = keep it)

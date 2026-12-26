@@ -118,9 +118,6 @@ class ResourceIcons:
     gap: float
     max_overlap: float
     group_gap: float
-    separator: str
-    separator_height: float
-    plus_between_gap: float
     min_scale: float
 
 
@@ -149,7 +146,7 @@ class ResourceKind:
     icon: str
     palette: str
     stagger: float
-    plus_between: bool | None = None
+    spaced: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -332,8 +329,7 @@ def _convert(kind, value, where: str, base: Path):
         return value if isinstance(value, bool) else fail("true or false")
     if kind in (float, int):
         allowed = (int, float) if kind is float else (int,)
-        signed = where.endswith(("bounds.x", "bounds.y", "stagger", "offset_y",
-                                 "plus_between_gap"))
+        signed = where.endswith(("bounds.x", "bounds.y", "stagger", "offset_y"))
         if (isinstance(value, bool) or not isinstance(value, allowed)
                 or not (-1e6 if signed else 0) <= value < 1e6):
             fail("a non-negative number" if kind is float else "a non-negative integer")
@@ -352,7 +348,6 @@ def _check_values(c: Config) -> None:
         "card.width": c.card.width, "card.height": c.card.height, "card.dpi": c.card.dpi,
         "rank.height": c.rank.height, "corner_symbol.height": c.corner_symbol.height,
         "resource_icons.height": c.resource_icons.height,
-        "resource_icons.separator_height": c.resource_icons.separator_height,
         "bonus.height": c.bonus.height, "bonus.plus_height": c.bonus.plus_height,
         "arrow.height": c.arrow.height, "house.height": c.house.height,
         "symbol_row.height": c.symbol_row.height, "number.height": c.number.height,

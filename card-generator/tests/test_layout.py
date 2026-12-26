@@ -27,7 +27,7 @@ def test_default_layout_is_valid(config, icons):
     {"event.cards.coal.items": [{"height": 5}]},
     {"band.height": 70},
     {"resource_icons.max_overlap": 1},
-    {"resources.coal+oil.plus_between": "yes"},
+    {"resources.coal+oil.spaced": "yes"},
     {"illustration.bounds.width": 40},
     {"illustration.full_bounds.y": -3},
     {"print.spacing": 1},                  # crop marks would touch the neighbour
@@ -46,11 +46,11 @@ def test_bad_configuration_is_rejected(make_config, icons, changes):
 def test_symbols_per_card(make_cards, config, icons):
     shown = {c.stem: names(TEMPLATES[c.card_type].plan(c, config, icons)) for c in make_cards()}
     assert shown["001_3c_1"] == ["coal"] * 3 + ["arrow", "house"]
-    assert shown["008_3og_2"] == ["oil_garbage"] * 3 + ["separator"] * 2 + ["arrow", "house"]
-    assert shown["009_3co_2b"] == ["coal_oil"] * 3 + ["separator"] * 2 + ["arrow", "house"]
+    assert shown["008_3og_2"] == ["oil_garbage"] * 3 + ["arrow", "house"]
+    assert shown["009_3co_2b"] == ["coal_oil"] * 3 + ["arrow", "house"]
     assert shown["010_h_1"] == ["arrow", "house"]
-    assert shown["033_3hyb_6"] == ["any"] * 3 + ["separator"] * 2 + ["arrow", "house"]
-    assert shown["045_1u1h_7"] == ["uranium", "any", "separator", "arrow", "house"]
+    assert shown["033_3hyb_6"] == ["any"] * 3 + ["arrow", "house"]
+    assert shown["045_1u1h_7"] == ["uranium", "any", "arrow", "house"]
     assert shown["046_2c_7+"] == ["coal"] * 2 + ["arrow", "house", "plus_green"]
     assert shown["059_copy_6"] == ["copy", "arrow", "house"]
     assert shown["event_tax"] == ["bolt", None, "euro", "step", "step"]
@@ -66,21 +66,24 @@ def test_plus_modifiers(make_cards, config, icons):
 
 
 @pytest.mark.parametrize("resource, quantity", [
-    *((r, q) for r in ("coal", "uranium", "any") for q in range(1, 7)),
-    *(("coal+oil", q) for q in range(1, 5)),
+    *((r, q) for r in ("coal", "uranium") for q in range(1, 7)),
+    *((r, q) for r in ("coal+oil", "any") for q in range(1, 5)),
 ])
 def test_symbols_stay_readable(make_cards, config, icons, resource, quantity):
     [card] = make_cards(f"a.png,plant,1,{resource},{quantity},9,,red,,art.png\n")
-    items = plant.plan(card, config, icons)
-    pluses = [i.rect for i in items if i.icon == "separator"]
-    rects = [i.rect for i in items if i.icon != "separator"]
-    assert len(pluses) == (quantity - 1 if "+" in resource else 0)
-    assert not any(p.overlaps(r) for p in pluses for r in rects[quantity:])
+    rects = [item.rect for item in plant.plan(card, config, icons)]
     assert all(config.card.safe.contains(r) for r in rects)
     symbols, others = sorted(rects[:quantity], key=lambda r: r.x), rects[quantity:]
     assert not any(a.overlaps(b) for a in others for b in rects if a is not b)
     limit = config.resource_icons.max_overlap * symbols[0].width
     assert all(a.right - b.x <= limit + 1e-6 for a, b in zip(symbols, symbols[1:]))
+
+
+@pytest.mark.parametrize("resource, quantity", [("coal+oil", "3"), ("any", "2"), ("uranium;any", "1;1")])
+def test_hybrid_symbols_have_a_clear_gap(make_cards, config, icons, resource, quantity):
+    [card] = make_cards(f"a.png,plant,1,{resource},{quantity},9,,X,,art.png\n")
+    row = [item.rect for item in plant.consumption_row(card, config, icons)]
+    assert all(b.x - a.right >= 1.4 for a, b in zip(row, row[1:]))
 
 
 def test_too_many_hybrid_symbols_are_reported(make_cards, config, icons):
