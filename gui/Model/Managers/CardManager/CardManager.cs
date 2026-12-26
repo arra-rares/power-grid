@@ -134,7 +134,9 @@ namespace gui.Model.Managers.CardManager
 
             MarketManager.MarketManager.Instance.UpdateMostLimitedResource(card.MarketEffectLowest);
             MarketManager.MarketManager.Instance.UpdateMostAvaialableResource(card.MarketEffectHighest);
-            IsLevel3 = card.Level3;
+            // Level 3 stays active until a new game; later events must not clear it
+            if (card.Level3)
+                IsLevel3 = true;
         }
 
         // Persistence

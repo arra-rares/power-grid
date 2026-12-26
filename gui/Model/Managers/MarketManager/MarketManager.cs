@@ -58,15 +58,15 @@ namespace gui.Model.Managers.MarketManager
 
         public void UpdateMostLimitedResource(int quantity)
         {
-            var resourceType = _resourceManager.GetCheapestResourceType();
-            Update(resourceType, quantity);
+            if (quantity != 0 && _resourceManager.GetCheapestResourceType() is ResourceType resourceType)
+                Update(resourceType, quantity);
         }
 
 
         public void UpdateMostAvaialableResource(int quantity)
         {
-            var resourceType = _resourceManager.GetMostExpensiveResourceType();
-            Update(resourceType, quantity);
+            if (quantity != 0 && _resourceManager.GetMostExpensiveResourceType() is ResourceType resourceType)
+                Update(resourceType, quantity);
         }
 
         public int Buy(ResourceType resourceType)

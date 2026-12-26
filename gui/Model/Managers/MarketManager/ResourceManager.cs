@@ -35,34 +35,59 @@ namespace gui.Model.Managers.MarketManager
             _filled = ListUtils.EnumToList<ResourceType, LinkedList<Resource>>(_ => []);
         }
 
-        public ResourceType GetCheapestResourceType()
+        /// <summary>
+        /// The resource hit by the "-3 to the lowest" event: lowest price, then most filled
+        /// places, then Coal > Oil > Garbage > Uranium. Sold-out resources have nothing to
+        /// lose and are not considered; null when the whole market is sold out.
+        /// </summary>
+        public ResourceType? GetCheapestResourceType()
         {
-            var cheapest = PricesOnMarket().OrderBy(item => item.Price).ThenBy(item => item.Type).First();
+            var candidates = PricesOnMarket().Where(item => item.FilledCount > 0).ToList();
+            if (candidates.Count == 0)
+                return null;
+
+            var cheapest = candidates
+                .OrderBy(item => item.Price)
+                .ThenByDescending(item => item.FilledCount)
+                .ThenBy(item => item.Type)
+                .First();
             Log.Information("Cheapest resource: {Resource} at {Price}", cheapest.Type, cheapest.Price);
             return cheapest.Type;
         }
 
-        public ResourceType GetMostExpensiveResourceType()
+        /// <summary>
+        /// The resource supplied by the "+3 to the highest" event: highest price, then fewest
+        /// filled places, then Uranium > Garbage > Oil > Coal. Sold-out resources take part.
+        /// </summary>
+        public ResourceType? GetMostExpensiveResourceType()
         {
-            var expensive = PricesOnMarket().OrderByDescending(item => item.Price).ThenBy(item => item.Type).First();
+            var candidates = PricesOnMarket();
+            if (candidates.Count == 0)
+                return null;
+
+            var expensive = candidates
+                .OrderByDescending(item => item.Price)
+                .ThenBy(item => item.FilledCount)
+                .ThenByDescending(item => item.Type)
+                .First();
             Log.Information("Most expensive resource: {Resource} at {Price}", expensive.Type, expensive.Price);
             return expensive.Type;
         }
 
-        private List<(ResourceType Type, int Price)> PricesOnMarket()
+        /// <summary>
+        /// Current price of every resource: its cheapest filled place or, when it is sold out,
+        /// its most expensive place (the next one to be filled).
+        /// </summary>
+        private List<(ResourceType Type, int Price, int FilledCount)> PricesOnMarket()
         {
-            var prices = new List<(ResourceType Type, int Price)>();
+            var prices = new List<(ResourceType Type, int Price, int FilledCount)>();
             foreach (ResourceType type in Enum.GetValues<ResourceType>())
             {
-                var onMarket = _filled[(int)type].First;
-                if (onMarket == null)
-                    continue;
-
-                prices.Add((type, onMarket.Value.Price));
+                var filled = _filled[(int)type];
+                var current = filled.First ?? _empty[(int)type].Last;
+                if (current != null)
+                    prices.Add((type, current.Value.Price, filled.Count));
             }
-
-            if (prices.Count == 0)
-                throw new InvalidOperationException("No resource is on the market.");
 
             return prices;
         }
