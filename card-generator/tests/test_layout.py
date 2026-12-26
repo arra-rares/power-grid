@@ -27,7 +27,7 @@ def test_default_layout_is_valid(config, icons):
     {"event.cards.coal.items": [{"height": 5}]},
     {"band.height": 70},
     {"resource_icons.max_overlap": 1},
-    {"special_plants.super_hybrid.show_as": "nope"},
+    {"special_plants.super_hybrid.plus_between": "yes"},
     {"illustration.bounds.width": 40},
     {"illustration.full_bounds.y": -3},
     {"print.spacing": 1},                  # crop marks would touch the neighbour

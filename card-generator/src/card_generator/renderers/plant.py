@@ -48,7 +48,7 @@ def consumption_row(card: Card, config: Config, icons: IconLibrary) -> list[Plac
             names.append(cfg.separator)
             lifts.append(0)
             gaps += [cfg.group_gap, cfg.group_gap]
-        kind = config.resources[special.show_as if special and special.show_as else need.kind]
+        kind = config.resources[need.kind]
         if special and special.plus_between:
             names += [kind.icon, *[cfg.separator, kind.icon] * (need.quantity - 1)]
             lifts += [0] * (2 * need.quantity - 1)

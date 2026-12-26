@@ -130,7 +130,7 @@ filename,card_type,rank,resources,consumption,cities,variant,plus,special,illust
 040_1o_6.png,plant,040,oil,1,6,,X,,oil_10.png,
 040_2c_6.png,plant,040,coal,2,6,,X,,coal_09.png,
 040_2o_6.png,plant,040,oil,2,6,,X,,oil_10.png,
-041_2hyb_6.png,plant,041,coal+oil+garbage+uranium,2,6,,X,,hybrid_02.png,
+041_2hyb_6.png,plant,041,coal+oil+garbage+uranium,2,6,,X,super_hybrid,hybrid_02.png,
 042_1u_6+.png,plant,042,uranium,1,6,,red,uranium_bonus,uranium_06.png,
 042_2c_6.png,plant,042,coal,2,6,,X,,coal_10.png,
 042_2g_7.png,plant,042,garbage,2,7,,X,,garbage_06.png,

@@ -155,7 +155,6 @@ class ResourceKind:
 class SpecialPlant:
     palette: str | None
     symbol: str | None
-    show_as: str | None = None
     bonus: str | None = None
     plus_between: bool | None = None
 
@@ -393,9 +392,6 @@ def _check_values(c: Config) -> None:
     used["resource-free plants"] = "none"
     for where, name in used.items():
         require(name in c.palette, f"{where}: palette '{name}' is not defined")
-    for name, special in c.special_plants.items():
-        require(special.show_as is None or special.show_as in c.resources,
-                f"special_plants.{name}: show_as '{special.show_as}' is not in resources")
     for where, card in symbol_cards.items():
         for item in card.items or []:
             require(bool(item.icon or item.text), f"{where}: an item needs an icon or a text")
