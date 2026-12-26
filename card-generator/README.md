@@ -54,7 +54,7 @@ Print the PDFs at **100 % / actual size**.
 | Colours, positions, sizes, fonts, cropping, paper, crop marks | `config/layout.yaml` |
 | Symbols | `assets/icons/*.svg` (each needs a `viewBox`) |
 | A new resource combination | an entry in `resources` in the YAML, plus its SVG |
-| A new special plant or utility card | an entry in `special_plants` or `utility.cards` in the YAML |
+| A new special plant, utility or event card | an entry in `special_plants`, `utility.cards` or `event.cards` in the YAML |
 
 Per-card artwork cropping goes in `illustration.overrides`, keyed by CSV filename.
 
@@ -64,29 +64,37 @@ Per-card artwork cropping goes in `illustration.overrides`, keyed by CSV filenam
   mandatory requirements with matching quantities, e.g. `uranium;any` with `1;1`.
 - Resource-free plants use `none` and `0`.
 - `plus`: `X`, `red`, `green` or `unknown` (blank also counts as unresolved).
-- `family` (optional column): a palette name that overrides the card's colour. The catalog uses `hydro`
+- `family` (optional column): a palette name that overrides the colour of the band. The catalog uses `hydro`
   and `experimental` for resource-free plants that are not wind.
 
 ## Design decisions
 
-- **Colours** were sampled from the original scans and brightened, because the scans are dark.
-  The originals use two-tone or rainbow bands for hybrids. A solid band was requested, so coal/oil is
-  slate, oil/garbage is olive and uranium-plus-any is purple. Any-resource is orange, as on original
-  card 41. Copy is teal, events are ivory and utilities are blue-grey.
-- **Any-resource symbol**: a tile with all four resources, based on the original deposit card.
+The cards follow the original Power Grid look.
+
+- **Frame**: the same dark green on every card (`frame.color`), with a thin black line around a rounded
+  window. The originals use green or grey frames. The frame also fills the bleed.
+- **Band**: sits inside the window. Its colours follow the originals, including stripes for hybrids:
+  brown/black for coal/oil, four stripes for card 33, orange for card 41, a rainbow for card 45.
+  Oil/garbage has no original of this style, so it uses yellow/black in the same way.
+- **Symbols and digits** are redrawn after the originals. As there, they rise above the band, stand next
+  to the arrow, and overlap slightly when there are three. `tools/make_digits_font.py` builds the font.
+- **Any-resource symbols**: flames on card 41 and the four stacked resources on card 33, as on the
+  originals. Card 45 shows uranium "+" the stack instead of the original's prism, which does not say
+  what to pay.
+- **Events** have a purple band, a colour no resource, clean energy or utility uses, and the lightning
+  bolt of the originals. The band says what happens: "-3" and a barrel removes 3 oil from the market.
+  The homemade originals showed a house instead, which reads as "powers 3 cities". The coins on the
+  +3 and -3 cards mean the most expensive and the cheapest resource.
 - **Copy symbol**: two overlapping plant cards. The original only has the text "Kopie".
 - **Plus and star** share the top-right corner. The star follows the original utility cards.
 - **Utility symbols** are transcribed from the original cards into `utility.cards`. The rank column is
   the purchase cost; `000` means no cost and is not drawn (`utility.hide_zero_cost`).
-- **Bonus symbol**: original card 42 shows "+ uranium" after the house. It is drawn above the house so
-  that the house keeps its position (`special = uranium_bonus`).
-- **Bleed** is the border colour, since the border surrounds the artwork. With `frame.border: 0`
-  the artwork itself runs into the bleed.
+- **Bonus symbol**: card 42 shows "+ uranium" after the house (`special = uranium_bonus`); its arrow and
+  house move left to make room, as on the original.
 - **Artwork** is shifted up slightly so the band does not cover the foot of the buildings.
 - **PDF images** are JPEG quality 95 without chroma subsampling; set `print.image_format: png` for
   lossless.
 - **resvg** (`resvg_py`) replaces CairoSVG because it needs no separate Cairo installation on Windows.
-- The digits use [Anton](https://fonts.google.com/specimen/Anton) (SIL Open Font License, included).
 
 ## Code
 

@@ -86,6 +86,7 @@ def test_unknown_plus_is_reported_but_renderable(make_cards, config, icons):
     ("a.png,plant,1,coal,1,,,X,,art.png\n", Code.MISSING_METADATA),
     ("a.png,plant,1,coal,1,1,,X,mystery,art.png\n", Code.MISSING_METADATA),
     ("a.png,utility,1,,,,,X,mystery,art.png\n", Code.MISSING_METADATA),
+    ("a.png,event,,,,,,X,mystery,art.png\n", Code.MISSING_METADATA),
     ("a.png,plant,133,coal,1,1,,X,,art.png\n", Code.INVALID_METADATA),
     ("a.png,plant,1,coal,1,1,,blue,,art.png\n", Code.INVALID_METADATA),
     ("../a.png,plant,1,coal,1,1,,X,,art.png\n", Code.INVALID_METADATA),
@@ -97,7 +98,7 @@ def test_blocking_issues(make_cards, config, icons, rows, code):
 
 
 def test_duplicate_identifiers_and_output_collisions(make_cards, config, icons):
-    row = "{},event,,,,,,X,,art.png\n"
+    row = "{},event,,,,,,X,level3,art.png\n"
     duplicate = make_cards(row.format("a.png") * 2)
     assert codes(duplicate, config, icons) == [("a.png", Code.DUPLICATE_ID)] * 2
     collision = make_cards(row.format("a.png") + row.format("a.jpg"))

@@ -61,7 +61,7 @@ def test_preview_skips_and_replaces_earlier_output(make_cards, config, tmp_path)
 
 @pytest.mark.parametrize("paper, size, per_page", [("A4", (210, 297), 6), ("A3", (297, 420), 15)])
 def test_pdf_geometry(make_cards, config, tmp_path, paper, size, per_page):
-    rows = "".join(f"e{i}.png,event,,,,,,X,,art.png\n" for i in range(16))
+    rows = "".join(f"e{i}.png,event,,,,,,X,level3,art.png\n" for i in range(16))
     result = generate(make_cards(rows), config, tmp_path / "out", "strict")
     with pymupdf.open(tmp_path / f"out/print/deck_{paper}.pdf") as pdf:
         assert len(pdf) == result.report["pdf_page_counts"][paper] == -(-16 // per_page)

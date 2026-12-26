@@ -1,6 +1,8 @@
 """Power plant template."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..assets import IconLibrary
 from ..config import Config
 from ..models import Card, Requirement
@@ -30,38 +32,52 @@ def palette_name(card: Card, config: Config) -> str:
 def consumption_row(card: Card, config: Config, icons: IconLibrary) -> list[Placement]:
     cfg = config.resource_icons
     special = config.special_plants.get(card.special)
-    names: list[str] = [special.symbol] if special and special.symbol else []
+    width = cfg.width - (config.bonus.shift if special and special.bonus else 0)
+
+    if special and special.symbol:
+        size = (cfg.height * icons.aspect(special.symbol), cfg.height)
+        [rect] = layout_row([size], [], cfg.x, width, cfg.center_y, cfg.min_scale, "right")
+        return [Placement(special.symbol, rect)]
+
+    names: list[str] = []
+    lifts: list[float] = []
     gaps: list[float] = []
-    for index, need in enumerate(requirements(card, config)):
+    needs = requirements(card, config)
+    for index, need in enumerate(needs):
         if index:
             names.append(cfg.separator)
+            lifts.append(0)
             gaps += [cfg.group_gap, cfg.group_gap]
-        names += [config.resources[need.kind].icon] * need.quantity
+        kind = config.resources[special.show_as if special and special.show_as else need.kind]
+        names += [kind.icon] * need.quantity
+        lifts += [kind.stagger * (i % 2) if need.quantity > 2 else 0 for i in range(need.quantity)]
         gaps += [cfg.gap] * (need.quantity - 1)
     heights = [cfg.separator_height if n == cfg.separator else cfg.height for n in names]
     sizes = [(h * icons.aspect(n), h) for n, h in zip(names, heights)]
-    rects = layout_row(sizes, gaps, cfg.x, cfg.width, config.band.center_y, cfg.min_scale, cfg.align)
-    return [Placement(n, r) for n, r in zip(names, rects)]
+    rects = layout_row(sizes, gaps, cfg.x, width, cfg.center_y, cfg.min_scale, "right",
+                       cfg.max_overlap if len(needs) == 1 else 0)
+    row = [Placement(n, replace(r, y=r.y - lift)) for n, r, lift in zip(names, rects, lifts)]
+    # raised icons stand behind their neighbours, lowered ones in front
+    return [row[i] for i in sorted(range(len(row)), key=lambda i: (-lifts[i], i))]
 
 
 def bonus_row(icon: str, config: Config, icons: IconLibrary) -> list[Placement]:
     cfg = config.bonus
-    width = cfg.height * icons.aspect(icon)
-    plus_width = cfg.plus_height * icons.aspect(cfg.plus_icon)
-    x = config.card.width - cfg.right - width
-    return [placed(icons, cfg.plus_icon, x - cfg.gap - plus_width, cfg.center_y, cfg.plus_height),
-            placed(icons, icon, x, cfg.center_y, cfg.height)]
+    plus = placed(icons, cfg.plus_icon, cfg.x, cfg.center_y, cfg.plus_height)
+    return [plus, placed(icons, icon, plus.rect.right + cfg.gap, cfg.center_y, cfg.height)]
 
 
 def plan(card: Card, config: Config, icons: IconLibrary) -> list[Placement]:
-    center_y = config.band.center_y
-    result = consumption_row(card, config, icons)
-    result.append(placed(icons, config.arrow.icon, config.arrow.x, center_y, config.arrow.height))
-    result.append(placed(icons, config.house.icon, config.house.x, center_y, config.house.height,
-                         str(int(card.cities))))
     special = config.special_plants.get(card.special)
-    if special and special.bonus:
-        result += bonus_row(special.bonus, config, icons)
+    bonus = special.bonus if special else None
+    shift = config.bonus.shift if bonus else 0
+    arrow, house = config.arrow, config.house
+    result = consumption_row(card, config, icons)
+    result.append(placed(icons, arrow.icon, arrow.x - shift, arrow.center_y, arrow.height))
+    result.append(placed(icons, house.icon, house.x - shift, house.center_y, house.height,
+                         str(int(card.cities))))
+    if bonus:
+        result += bonus_row(bonus, config, icons)
     if card.plus in ("red", "green"):
         result.append(corner_placement(config, icons, getattr(config.plus_icons, card.plus)))
     return result
@@ -69,8 +85,8 @@ def plan(card: Card, config: Config, icons: IconLibrary) -> list[Placement]:
 
 def render(card: Card, config: Config, icons: IconLibrary) -> Canvas:
     canvas = Canvas(config, icons)
-    canvas.illustration(card, config.illustration.bounds)
-    canvas.frame(config.palette[palette_name(card, config)], with_band=True)
+    canvas.illustration(card, with_band=True)
+    canvas.frame(config.palette[palette_name(card, config)])
     canvas.rank(format_rank(card.rank))
     for item in plan(card, config, icons):
         canvas.place(item)

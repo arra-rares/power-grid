@@ -56,6 +56,7 @@ class CardSize:
 
 @dataclass(frozen=True)
 class Frame:
+    color: Color
     border: float
     corner_radius: float
     keyline: float
@@ -67,11 +68,13 @@ class Fit:
     anchor_x: float
     anchor_y: float
     zoom: float
+    offset_y: float = 0
 
 
 @dataclass(frozen=True)
 class Illustration:
     bounds: Rect
+    full_bounds: Rect
     anchor_x: float
     anchor_y: float
     zoom: float
@@ -91,6 +94,7 @@ class Rank:
     color: Color
     outline: float
     outline_color: Color
+    shadow: float
 
 
 @dataclass(frozen=True)
@@ -109,26 +113,27 @@ class PlusIcons:
 @dataclass(frozen=True)
 class Band:
     height: float
-    center_y: float
 
 
 @dataclass(frozen=True)
 class ResourceIcons:
     x: float
     width: float
+    center_y: float
     height: float
     gap: float
+    max_overlap: float
     group_gap: float
     separator: str
     separator_height: float
     min_scale: float
-    align: Literal["left", "center", "right"]
 
 
 @dataclass(frozen=True)
 class PlacedIcon:
     icon: str
     x: float
+    center_y: float
     height: float
 
 
@@ -148,54 +153,79 @@ class IconText:
 class ResourceKind:
     icon: str
     palette: str
+    stagger: float
 
 
 @dataclass(frozen=True)
 class SpecialPlant:
     palette: str | None
     symbol: str | None
+    show_as: str | None = None
     bonus: str | None = None
 
 
 @dataclass(frozen=True)
 class Bonus:
-    right: float
+    x: float
     center_y: float
     height: float
     plus_icon: str
     plus_height: float
     gap: float
+    shift: float
 
 
 @dataclass(frozen=True)
-class Event:
-    palette: str
-    bounds: Rect
+class EventSymbol:
+    icon: str
+    x: float
+    y: float
+    height: float
+
+
+@dataclass(frozen=True)
+class SymbolRow:
+    x: float
+    width: float
+    center_y: float
+    height: float
+    gap: float
+    min_scale: float
+
+
+@dataclass(frozen=True)
+class Number:
+    height: float
+    offset_y: float
+    font: Path
+    color: Color
+    outline: float
+    outline_color: Color
 
 
 @dataclass(frozen=True)
 class Item:
-    icon: str
+    icon: str | None = None
     text: str | None = None
+    height: float | None = None
 
 
 @dataclass(frozen=True)
-class UtilityCard:
-    corner: str | None
-    items: list[Item]
+class SymbolCard:
+    band: str | None
+    items: list[Item] | None
+    corner: str | None = None
 
 
 @dataclass(frozen=True)
 class Utility:
-    palette: str
     hide_zero_cost: bool
-    x: float
-    width: float
-    height: float
-    gap: float
-    min_scale: float
-    arrow_height: float
-    cards: dict[str, UtilityCard]
+    cards: dict[str, SymbolCard]
+
+
+@dataclass(frozen=True)
+class Event:
+    cards: dict[str, SymbolCard]
 
 
 @dataclass(frozen=True)
@@ -223,30 +253,34 @@ class Config:
     frame: Frame
     illustration: Illustration
     rank: Rank
+    event_symbol: EventSymbol
     corner_symbol: CornerSymbol
     plus_icons: PlusIcons
     band: Band
     resource_icons: ResourceIcons
     arrow: PlacedIcon
     house: PlacedIcon
+    symbol_row: SymbolRow
+    number: Number
     icon_text: dict[str, IconText]
-    palette: dict[str, Color]
+    palette: dict[str, list[Color]]
     resources: dict[str, ResourceKind]
     special_plants: dict[str, SpecialPlant]
     bonus: Bonus
-    event: Event
     utility: Utility
+    event: Event
     print: Print
 
-    def window(self, with_band: bool) -> Rect:
-        """Visible illustration area."""
-        card, border = self.card, self.frame.border
-        bottom = self.band.height if with_band else border
-        if border == 0:  # borderless: the artwork itself runs into the bleed
-            full = card.full
-            height = (card.height - bottom if with_band else full.bottom) - full.y
-            return Rect(full.x, full.y, full.width, height)
-        return Rect(border, border, card.width - 2 * border, card.height - border - bottom)
+    @property
+    def window(self) -> Rect:
+        """Everything inside the frame: artwork plus band."""
+        border = self.frame.border
+        return Rect(border, border, self.card.width - 2 * border, self.card.height - 2 * border)
+
+    def artwork(self, with_band: bool) -> Rect:
+        """The part of the window in which the illustration is visible."""
+        w = self.window
+        return Rect(w.x, w.y, w.width, w.height - (self.band.height if with_band else 0))
 
 
 def load_config(path: Path) -> Config:
@@ -304,7 +338,7 @@ def _convert(kind, value, where: str, base: Path):
         return value if isinstance(value, bool) else fail("true or false")
     if kind in (float, int):
         allowed = (int, float) if kind is float else (int,)
-        signed = where.endswith(("bounds.x", "bounds.y"))  # may start inside the bleed
+        signed = where.endswith(("bounds.x", "bounds.y", "stagger", "offset_y"))
         if (isinstance(value, bool) or not isinstance(value, allowed)
                 or not (-1e6 if signed else 0) <= value < 1e6):
             fail("a non-negative number" if kind is float else "a non-negative integer")
@@ -326,25 +360,28 @@ def _check_values(c: Config) -> None:
         "resource_icons.separator_height": c.resource_icons.separator_height,
         "bonus.height": c.bonus.height, "bonus.plus_height": c.bonus.plus_height,
         "arrow.height": c.arrow.height, "house.height": c.house.height,
-        "utility.height": c.utility.height, "utility.arrow_height": c.utility.arrow_height,
+        "symbol_row.height": c.symbol_row.height, "number.height": c.number.height,
+        "event_symbol.height": c.event_symbol.height, "band.height": c.band.height,
         **{f"icon_text.{k}.height": t.height for k, t in c.icon_text.items()},
         **{f"icon_text.{k}.max_width": t.max_width for k, t in c.icon_text.items()},
     }
     for name, value in positive.items():
         require(value > 0, f"{name}: must be greater than 0")
     for name, scale in (("resource_icons", c.resource_icons.min_scale),
-                        ("utility", c.utility.min_scale)):
+                        ("symbol_row", c.symbol_row.min_scale)):
         require(0 < scale <= 1, f"{name}.min_scale: must be in (0, 1]")
+    require(c.resource_icons.max_overlap < 1, "resource_icons.max_overlap: must be below 1")
     require(1 <= c.print.jpeg_quality <= 100, "print.jpeg_quality: must be 1-100")
     require(bool(c.print.papers), "print.papers: at least one paper size is required")
     for name in c.print.papers:
         require(re.fullmatch(r"[\w-]+", name) is not None, f"print.papers: bad name {name!r}")
-    require(c.rank.font.is_file(), f"rank.font: file not found: {c.rank.font}")
+    for name, font in (("rank", c.rank.font), ("number", c.number.font)):
+        require(font.is_file(), f"{name}.font: file not found: {font}")
     for name, text in c.icon_text.items():
         require(text.font.is_file(), f"icon_text.{name}.font: file not found: {text.font}")
 
     for name, override in c.illustration.overrides.items():
-        unknown = override.keys() - {"anchor_x", "anchor_y", "zoom"}
+        unknown = override.keys() - {"anchor_x", "anchor_y", "zoom", "offset_y"}
         require(not unknown, f"illustration.overrides.{name}: unknown {sorted(unknown)}")
     for name in ["", *c.illustration.overrides]:
         fit = c.illustration.fit_for(name)
@@ -354,11 +391,18 @@ def _check_values(c: Config) -> None:
 
     used = {f"resources.{k}": r.palette for k, r in c.resources.items()}
     used |= {f"special_plants.{k}": s.palette for k, s in c.special_plants.items() if s.palette}
-    used |= {"event": c.event.palette, "utility": c.utility.palette, "resource-free plants": "none"}
+    symbol_cards = {f"utility.cards.{k}": u for k, u in c.utility.cards.items()}
+    symbol_cards |= {f"event.cards.{k}": e for k, e in c.event.cards.items()}
+    used |= {where: card.band for where, card in symbol_cards.items() if card.band}
+    used["resource-free plants"] = "none"
     for where, name in used.items():
         require(name in c.palette, f"{where}: palette '{name}' is not defined")
-    for name, card in c.utility.cards.items():
-        for item in card.items:
-            require(item.text is None or item.icon in c.icon_text,
-                    f"utility.cards.{name}: icon '{item.icon}' has text but no icon_text entry")
+    for name, special in c.special_plants.items():
+        require(special.show_as is None or special.show_as in c.resources,
+                f"special_plants.{name}: show_as '{special.show_as}' is not in resources")
+    for where, card in symbol_cards.items():
+        for item in card.items or []:
+            require(bool(item.icon or item.text), f"{where}: an item needs an icon or a text")
+            require(not (item.icon and item.text) or item.icon in c.icon_text,
+                    f"{where}: icon '{item.icon}' has text but no icon_text entry")
     require(c.house.icon in c.icon_text, f"icon_text.{c.house.icon}: missing")

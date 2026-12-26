@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from dataclasses import replace
 
 from .assets import AssetError, IconLibrary, check_illustration
 from .config import Config, ConfigError
@@ -18,39 +19,43 @@ def check_layout(config: Config, icons: IconLibrary) -> None:
     card, safe = config.card, config.card.safe
     if safe.width <= 0 or safe.height <= 0:
         raise ConfigError("card.safe_margin: no safe area is left")
-    for with_band in (True, False):
-        window = config.window(with_band)
-        if window.width <= 0 or window.height <= 0:
-            raise ConfigError("frame/band: no room is left for the illustration")
-        name, bounds = (("illustration", config.illustration.bounds) if with_band
-                        else ("event", config.event.bounds))
-        if not bounds.contains(window):
-            raise ConfigError(f"{name}.bounds: must contain the whole illustration window")
+    window = config.window
+    if window.width <= 0 or config.artwork(True).height <= 0:
+        raise ConfigError("frame/band: no room is left for the illustration")
+    if config.frame.corner_radius * 2 > min(window.width, window.height):
+        raise ConfigError("frame.corner_radius: too large for the window")
+    for name, bounds, with_band in (("bounds", config.illustration.bounds, True),
+                                    ("full_bounds", config.illustration.full_bounds, False)):
+        if not bounds.contains(config.artwork(with_band)):
+            raise ConfigError(f"illustration.{name}: must contain the visible artwork area")
+    for card_name in config.illustration.overrides:
+        shift = config.illustration.fit_for(card_name).offset_y
+        bounds = config.illustration.bounds
+        if not replace(bounds, y=bounds.y + shift).contains(config.artwork(True)):
+            raise ConfigError(f"illustration.overrides.{card_name}: offset_y uncovers the window")
 
-    band = Rect(0, card.height - config.band.height, card.width, config.band.height)
-    res, util, center = config.resource_icons, config.utility, config.band.center_y
+    res, row, bonus = config.resource_icons, config.symbol_row, config.bonus
     boxes = {
         "rank": rank_rect(config, "00"),
-        "resource_icons": Rect(res.x, center - res.height / 2, res.width, res.height),
-        "utility": Rect(util.x, center - util.height / 2, util.width, util.height),
+        "resource_icons": Rect(res.x, res.center_y - res.height / 2, res.width, res.height),
+        "symbol_row": Rect(row.x, row.center_y - row.height / 2, row.width, row.height),
     }
     try:  # a missing icon is reported per card, so it is not a layout error
         for name in ("arrow", "house"):
             spec = getattr(config, name)
-            boxes[name] = placed(icons, spec.icon, spec.x, center, spec.height).rect
-        bonus = config.bonus
-        boxes["bonus"] = placed(icons, config.house.icon, card.width - bonus.right - bonus.height,
-                                bonus.center_y, bonus.height).rect
+            boxes[name] = placed(icons, spec.icon, spec.x, spec.center_y, spec.height).rect
         boxes["corner_symbol"] = corner_placement(config, icons, config.plus_icons.green).rect
+        boxes["bonus"] = placed(icons, bonus.plus_icon, bonus.x, bonus.center_y,
+                                bonus.plus_height).rect
+        house = boxes["house"]
+        boxes["house with bonus"] = replace(house, x=house.x - bonus.shift)
     except AssetError:
         pass
     for name, box in boxes.items():
         if not safe.contains(box):
             raise ConfigError(f"{name}: extends outside the safe area")
-        if name not in ("rank", "corner_symbol", "bonus") and not band.contains(box):
-            raise ConfigError(f"{name}: extends outside the information band")
     for a, b in (("resource_icons", "arrow"), ("arrow", "house"), ("resource_icons", "house"),
-                 ("rank", "corner_symbol"), ("bonus", "house"), ("bonus", "corner_symbol")):
+                 ("rank", "corner_symbol"), ("house with bonus", "bonus")):
         if a in boxes and b in boxes and boxes[a].overlaps(boxes[b]):
             raise ConfigError(f"{a} and {b} overlap")
     for name in config.print.papers:
@@ -109,17 +114,18 @@ def _check_card(card: Card, config: Config, icons: IconLibrary) -> list[tuple[Co
                 plant.requirements(card, config)
             except ResourceError as error:
                 add(Code.INVALID_RESOURCES, str(error))
-    elif card.card_type == "utility":
+    else:
         if not card.special:
             add(Code.MISSING_METADATA, "special is empty")
-        elif card.special not in config.utility.cards:
-            add(Code.MISSING_METADATA, f"special '{card.special}' is not defined in utility.cards")
+        elif card.special not in getattr(config, card.card_type).cards:
+            add(Code.MISSING_METADATA,
+                f"special '{card.special}' is not defined in {card.card_type}.cards")
 
     if len(found) == before_plan:
         try:
             for item in TEMPLATES[card.card_type].plan(card, config, icons):
                 if not config.card.safe.contains(item.rect):
-                    raise LayoutError(f"symbol '{item.icon}' extends outside the safe area")
+                    raise LayoutError(f"symbol '{item.icon or item.text}' extends outside the safe area")
         except AssetError as error:
             add(Code.MISSING_ASSET, str(error))
         except LayoutError as error:
